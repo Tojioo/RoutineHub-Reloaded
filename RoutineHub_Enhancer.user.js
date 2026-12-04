@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         RoutineHub Enhancer
-// @version      1.0.0-alpha48
+// @version      1.0.0-alpha51
 // @license      ANC-SA-1.0
 // @author       Tojioo
 // @description  Dark mode plus UX improvements for RoutineHub: quick changelog access, collapsible comment threads
@@ -11,8 +11,8 @@
 // Copyright (C) 2026 Tojioo. Licensed under ANC-SA-1.0:
 // https://github.com/Tojioo/RoutineHub-Reloaded/blob/main/LICENSE
 
-// Parts of the dark mode and layout CSS and the homepage card reorder derive
-// from Dark Mode RoutineHub by gluebyte (https://routinehub.co/shortcut/25368/).
+// Parts of the dark mode and layout tweaks derive from Dark Mode RoutineHub
+// by gluebyte (https://routinehub.co/shortcut/25368/).
 // That code is used under the MIT License:
 //
 // Copyright (c) 2026 gluebyte
@@ -51,10 +51,8 @@
 
 	// ---- Dark mode & layout tweaks (gluebyte, Dark Mode RoutineHub v1.1) ----
 	GM.addStyle(
-`.section { padding: 1rem !important; }
-.rh-hero-row, .rh-section { margin-bottom: 8px !important; height: auto !important; }
-.rh-section-header { margin-bottom: 4px !important; }
-.rh-topcard { padding: 10px 8px !important; }
+`/* Home keeps the site's own spacing. */
+.section:not(:has(.rh-tagline)) { padding: 1rem !important; }
 .rh-detail { padding: 8px !important; margin: 0 !important;}
 .feedback .media .media { padding-left: .5rem !important; }
 .shortcut article.media { padding: .5rem 0 0 0 !important; }
@@ -136,23 +134,6 @@
 }
 `);
 	document.querySelectorAll('.rh-topcard-action, .rh-listrow-action').forEach(a => a.remove());
-	if (window.location.pathname === '/') {
-		// Upstream fix (gluebyte, Dark Mode RoutineHub v1.2): the naive
-		// same-index reorder (a.parentElement.children[i]) broke once the
-		// homepage grew more filtered sections than it had when that logic
-		// was written -- the new AI Prompts/Skills/Plugins sections shifted
-		// everything after them out of place. Explicit target-slot mapping
-		// (some sections deliberately land on the same index) instead of a
-		// 1:1 index fixes it. Ported verbatim; this is a functional bug fix,
-		// not a styling choice, so no reason to diverge from upstream here.
-		let sections = document.querySelectorAll('.rh-section');
-		let container = document.querySelector('.rh-container');
-		Array.from(sections)
-		.filter(e => !e.firstElementChild.firstElementChild.textContent.endsWith(' AI')
-			&& e.children[1].className === 'rh-scroll'
-			|| e.children[1].className === 'rh-topgrid')
-		.forEach((a,i) => container.insertBefore(a, container.children[[0,0,1,2,2,3,3][i]]));
-	}
 
 	// ---- Palette variables + chrome that's dark by the site's own default ----
 	// The top navbar, its expanded mobile menu, the footer, and the "dark"
@@ -473,6 +454,35 @@
    !important declarations. Needs a selector of matching specificity. */
 .search .button.is-dark {
 	background-color: var(--rhe-surface-2) !important;
+}
+/* Home tagline: plum title, crimson accent and a pink wash natively. */
+.rh-tagline {
+	background-image: linear-gradient(90deg, #EFF6F5 0, #fff 62%) !important;
+}
+.rh-tagline-title {
+	color: var(--rhe-accent-ink) !important;
+}
+/* 3.1:1 on the wash, enough for the large title. */
+.rh-tagline-accent {
+	color: #009E7C !important;
+}
+.rh-tagline-sub {
+	color: rgba(12, 19, 17, 0.65) !important;
+}
+/* Category icons are blue natively. */
+.rh-section-title i {
+	color: var(--rhe-accent-ink) !important;
+}
+/* Price labels on item cards, all item types: tag when paid, gift when free. */
+.rh-price::before, .rh-aicard-price::before {
+	content: "\\f02b";
+	margin-right: 0.35em;
+	font-family: "Font Awesome 6 Free";
+	font-weight: 900;
+	font-size: 0.85em;
+}
+.rh-price--free::before, .rh-aicard-price--free::before {
+	content: "\\f06b";
 }`);
 
 	GM.addStyle(
@@ -532,7 +542,7 @@
 	.rh-topcard, .shortcut .description .content blockquote, code, pre, .field-new-control, .rh-cta--secondary, blockquote, .rh-feed-post, .textarea, .rh-pubgraph__cell--l0, .rh-feed-composer__submit {
 		background-color: var(--rhe-surface-2) !important;
 	}
-	.card, .rh-card, .rh-hero-header, .box, .rh-tagline, .rh-checkin, .rh-feed-composer, .rh-devcard, .rh-feed-login-cta, .rh-feed-post, .rh-proof-bar, .rh-feed-interstitial {
+	.card, .rh-card, .rh-hero-header, .box, .rh-checkin, .rh-feed-composer, .rh-devcard, .rh-feed-login-cta, .rh-feed-post, .rh-feed-interstitial {
 		box-shadow: 0 .5em 1em -.125em var(--rhe-accent-dim), 0 0 0 1px rgba(0, 219, 172, 0.05) !important;
 	}
 	/* Light fields: set text and background together. */
@@ -552,7 +562,7 @@
 	.rh-notification--unread {
 		background: var(--rhe-accent-dim) !important;
 	}
-	.rh-listrow, .rh-card, .rh-hero-header, .card, .box, .rh-tagline, .rh-checkin, .rh-feed-composer, .rh-devcard, .rh-feed-login-cta, .rh-feed-post, .rh-proof-bar, .rh-feed-interstitial {
+	.rh-listrow, .rh-card, .rh-hero-header, .card, .box, .rh-checkin, .rh-feed-composer, .rh-devcard, .rh-feed-login-cta, .rh-feed-post, .rh-proof-bar, .rh-feed-interstitial {
 		border: 1px solid var(--rhe-border) !important;
 	}
 	.textarea::placeholder, .rh-feed-composer__textarea::placeholder {
@@ -598,18 +608,17 @@
 	.rhnew-wrap > div > p {
 		color: rgba(203, 217, 215, 0.65) !important;
 	}
-	/* .rh-tagline uses a background-image gradient layered on top of any
-	   background-color, so the color-only rule above has no visible effect
-	   here -- needs its own background-image reset. Title/subtitle also carry
-	   their own explicit color (not inherited from the container), same
-	   pattern as the feed post headings above. .rh-tagline-accent ("Earn")
-	   is left alone -- already legible, and it's a deliberate brand accent.
-	*/
-	.rh-tagline {
-		background-image: none !important;
+	/* Tagline and proof bar: borderless plum and bordered green washes natively.
+	   No glow: the site has none here. */
+	.rh-tagline, .rh-proof-bar {
+		background-image: linear-gradient(90deg, var(--rhe-surface-1) 0, var(--rhe-bg) 62%) !important;
 	}
-	.rh-proof-bar {
-		background-image: none !important;
+	.rh-tagline-accent, .rh-section-title i {
+		color: var(--rhe-accent) !important;
+	}
+	/* White on the gradient tiles, as natively; the dark link rule would turn them teal. */
+	a.rh-ai-tile {
+		color: #fff !important;
 	}
 	.rh-tagline-title, .rh-tagline-sub, .rh-feed-channel-head__title, .rh-feed-channel-head__desc {
 		color: var(--rhe-text) !important;

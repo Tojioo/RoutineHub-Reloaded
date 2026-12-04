@@ -147,10 +147,10 @@ conditions.
 
 						 THIRD-PARTY NOTICES
 
-  Parts of the dark mode and layout CSS and the homepage card reorder
-in RoutineHub_Enhancer.user.js derive from Dark Mode RoutineHub by
-gluebyte (https://routinehub.co/shortcut/25368/). That code is used
-under the MIT License:
+  Parts of the dark mode and layout tweaks in RoutineHub_Enhancer.user.js
+derive from Dark Mode RoutineHub by gluebyte
+(https://routinehub.co/shortcut/25368/). That code is used under the
+MIT License:
 
  Copyright (c) 2026 gluebyte
 
